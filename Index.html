@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KADET - Kedinasan Activity Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js untuk visualisasi analisis grafik performa kedisiplinan -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Mengatur tampilan scrollbar kustom agar serasi dengan tema gelap */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40">
+        <div
+            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div
+                    class="p-2.5 bg-gradient-to-tr from-amber-500 to-yellow-400 rounded-xl shadow-lg shadow-amber-500/20 text-slate-950">
+                    <i class="fa-solid fa-graduation-cap text-2xl"></i>
+                </div>
+                <div>
+                    <h1
+                        class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 bg-clip-text text-transparent">
+                        KADET Tracker
+                    </h1>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <p class="text-xs text-slate-400 font-medium">Sistem Monitoring Sukses Sekolah Kedinasan</p>
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="cloudStatusText"
+                            class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Cloud
+                            Connected</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <div
+                    class="flex items-center gap-1.5 bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-400">
+                    <i class="fa-solid fa-user-lock text-amber-500"></i>
+                    <span class="font-mono text-[10px]" id="userIdDisplay">Authenticating...</span>
+                </div>
+                <select id="targetSchool" onchange="changeTargetSchool()"
+                    class="bg-slate-800 hover:bg-slate-750 border border-slate-700 text-slate-100 text-sm rounded-lg focus:ring-amber-500 focus:border-amber-500 p-2 font-semibold cursor-pointer transition-all">
+                    <option value="IPDN" selected>IPDN (Praja Pelopor)</option>
+                    <option value="STAN">PKN STAN (Punggawa Keuangan)</option>
+                    <option value="STIS">Politeknik Statistika STIS</option>
+                    <option value="POLTEKIP">POLTEKIP / POLTEKIM</option>
+                    <option value="STMKG">STMKG (Sains Meteorologi)</option>
+                    <option value="STIN">STIN (Intelijen Negara)</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+        <div id="schoolBanner"
+            class="mb-8 rounded-2xl bg-gradient-to-r from-amber-950/40 via-slate-900 to-slate-900 border border-amber-500/30 p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
+            <div
+                class="absolute -right-16 -bottom-16 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none">
+            </div>
+            <div class="relative z-10 flex items-start gap-4">
+                <div id="schoolIcon"
+                    class="w-14 h-14 rounded-xl flex items-center justify-center text-3xl text-amber-400 bg-amber-500/10 border border-amber-500/20">
+                    <i class="fa-solid fa-building-columns"></i>
+                </div>
+                <div>
+                    <h2 id="schoolTitle" class="text-lg font-bold text-slate-100">Menuju Ksatria IPDN 2026</h2>
+                    <p id="schoolMotto" class="text-sm text-slate-400 mt-1 italic">"Bhineka Nara Eka Bhakti - Menjadi
+                        pemersatu bangsa dengan pengabdian tulus."</p>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                        <span
+                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20">
+                            <i class="fa-solid fa-heart-pulse mr-1"></i> Fisik Prima
+                        </span>
+                        <span
+                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                            <i class="fa-solid fa-brain mr-1"></i> SKD Unggul
+                        </span>
+                        <span
+                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <i class="fa-solid fa-shield-halved mr-1"></i> Mental Baja
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <!-- Streak Counter -->
+            <div
+                class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex items-center gap-4 relative z-10 w-full md:w-auto self-stretch md:self-auto justify-between">
+                <div>
+                    <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Runtutan Konsistensi</p>
+                    <p class="text-2xl font-black text-amber-400" id="streakText">0 Hari Beruntun</p>
+                </div>
+                <div
+                    class="w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center text-xl text-amber-400 border border-amber-500/30 animate-pulse">
+                    <i class="fa-solid fa-fire-flame-curved"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <!-- LEFT COLUMN: Checklist Harian & Ekspor Google Sheets (7 / 12 width) -->
+            <div class="lg:col-span-7 flex flex-col gap-6">
+                <!-- Date Controller Card -->
+                <div
+                    class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-xl">
+                    <button onclick="changeDay(-1)"
+                        class="p-2 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-slate-100 transition-colors">
+                        <i class="fa-solid fa-chevron-left text-lg"></i>
+                    </button>
+                    <div class="text-center">
+                        <span class="text-xs font-semibold text-amber-500 uppercase tracking-wider">MENGABSEN JADWAL
+                            (MANUAL)</span>
+                        <h3 id="currentDateTitle" class="text-lg font-bold text-slate-100 mt-0.5">Senin, 5 Juli 2026
+                        </h3>
+                    </div>
+                    <button onclick="changeDay(1)"
+                        class="p-2 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-slate-100 transition-colors">
+                        <i class="fa-solid fa-chevron-right text-lg"></i>
+                    </button>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl relative">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-100">Evaluasi Aktivitas Mandiri</h3>
+                            <p class="text-xs text-slate-400 mt-1">Isi status secara jujur di setiap akhir sesi jadwal
+                                harian Anda</p>
+                        </div>
+                        <!-- Circular progress circle -->
+                        <div class="relative flex items-center justify-center">
+                            <svg class="w-16 h-16 transform -rotate-90">
+                                <circle cx="32" cy="32" r="26" stroke="currentColor" class="text-slate-800"
+                                    stroke-width="4" fill="transparent" />
+                                <circle cx="32" cy="32" r="26" stroke="currentColor" id="progressRing"
+                                    class="text-amber-500 transition-all duration-500" stroke-dasharray="163.36"
+                                    stroke-dashoffset="163.36" stroke-width="4" stroke-linecap="round"
+                                    fill="transparent" />
+                            </svg>
+                            <span class="absolute text-xs font-black text-slate-100" id="progressText">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown Mini Legend & Statistics -->
+                    <div
+                        class="grid grid-cols-3 gap-2 bg-slate-950 p-3 rounded-xl text-center mb-6 text-xs border border-slate-850">
+                        <div>
+                            <span class="block text-emerald-400 font-extrabold text-sm" id="countTerlaksana">0</span>
+                            <span class="text-slate-400 text-[10px] uppercase font-semibold">Terlaksana</span>
+                        </div>
+                        <div class="border-x border-slate-800">
+                            <span class="block text-amber-400 font-extrabold text-sm" id="countTerlambat">0</span>
+                            <span class="text-slate-400 text-[10px] uppercase font-semibold">Terlambat</span>
+                        </div>
+                        <div>
+                            <span class="block text-rose-400 font-extrabold text-sm" id="countTidak">0</span>
+                            <span class="text-slate-400 text-[10px] uppercase font-semibold">Gagal</span>
+                        </div>
+                    </div>
+
+                    <!-- Category filter tags -->
+                    <div class="flex flex-wrap gap-2 mb-6 border-b border-slate-800 pb-4">
+                        <button onclick="filterTasks('all')" id="filter-all"
+                            class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500 text-slate-950 transition-all">Semua</button>
+                        <button onclick="filterTasks('Fisik')" id="filter-Fisik"
+                            class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">Kesamaptaan</button>
+                        <button onclick="filterTasks('Akademik')" id="filter-Akademik"
+                            class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">SKD</button>
+                        <button onclick="filterTasks('Evaluasi')" id="filter-Evaluasi"
+                            class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">Evaluasi</button>
+                        <button onclick="filterTasks('Kesehatan')" id="filter-Kesehatan"
+                            class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">Kesehatan</button>
+                    </div>
+
+                    <div id="tasksContainer" class="space-y-4 max-h-[500px] overflow-y-auto pr-1">
+                        <!-- Konten dinamis akan di-render oleh JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Cloud Sync & Google Sheets Exporter Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+                    <div
+                        class="absolute -right-16 -top-16 w-36 h-36 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none">
+                    </div>
+                    <div class="flex items-start gap-4 mb-4">
+                        <div class="p-3 bg-emerald-500/10 rounded-xl text-emerald-400 border border-emerald-500/20">
+                            <i class="fa-solid fa-file-excel text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-100">Ekspor Google Sheets</h3>
+                            <p class="text-xs text-slate-400 mt-1">Unduh seluruh riwayat performa presisi Anda untuk
+                                di-import langsung ke Google Sheets agar bisa dipetakan lebih mendalam.</p>
+                        </div>
+                    </div>
+                    <div
+                        class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-3 mb-4 text-xs text-slate-400 leading-relaxed">
+                        <span class="text-emerald-400 font-bold"><i class="fa-solid fa-info-circle mr-1"></i> Cara
+                            Membaca di Google Sheets:</span>
+                        <ol class="list-decimal ml-4 mt-1.5 space-y-1">
+                            <li>Klik tombol di bawah untuk mengunduh berkas laporan <code
+                                    class="text-slate-200">KADET_Laporan_Kegiatan.csv</code>.</li>
+                            <li>Buka Google Sheets, klik <span class="text-slate-200 font-semibold">File > Impor</span>.
+                            </li>
+                            <li>Pilih tab <span class="text-slate-200 font-semibold">Upload</span> dan seret berkas CSV
+                                tersebut ke dalamnya.</li>
+                        </ol>
+                    </div>
+                    <button onclick="exportToCSV()"
+                        class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-slate-950 font-extrabold rounded-xl shadow-lg shadow-emerald-500/10 hover:shadow-emerald-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Ekspor ke Google Sheets (.CSV)
+                    </button>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Kalender, Statistik Analitik & Evaluasi (5 / 12 width) -->
+            <div class="lg:col-span-5 flex flex-col gap-6">
+                <!-- Calendar Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-100">Disiplin Bulanan</h3>
+                            <p class="text-xs text-slate-400 mt-1">Visualisasi konsistensi sepanjang bulan</p>
+                        </div>
+                        <span id="calendarMonthLabel"
+                            class="text-sm font-bold bg-slate-800 px-3 py-1.5 rounded-lg text-amber-400 border border-slate-700">Juli
+                            2026</span>
+                    </div>
+
+                    <!-- Calendar Grid -->
+                    <div class="mb-4">
+                        <div class="grid grid-cols-7 gap-1 text-center text-xs font-bold text-slate-400 mb-2">
+                            <div>S</div>
+                            <div>S</div>
+                            <div>R</div>
+                            <div>K</div>
+                            <div>J</div>
+                            <div>S</div>
+                            <div>M</div>
+                        </div>
+                        <div id="calendarDays" class="grid grid-cols-7 gap-1.5 text-center">
+                            <!-- Diisi secara dinamis oleh JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="flex flex-col gap-2 border-t border-slate-800 pt-3 text-xs text-slate-400">
+                        <span class="font-bold text-slate-300">Indikator Ketercapaian Harian:</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <span class="flex items-center gap-1.5"><span
+                                    class="w-3 h-3 rounded bg-slate-800 border border-slate-700 block"></span> Belum
+                                Diisi</span>
+                            <span class="flex items-center gap-1.5"><span
+                                    class="w-3 h-3 rounded bg-rose-500/30 border border-rose-500/40 block"></span>
+                                Mayoritas Gagal (<50%)< /span>
+                                    <span class="flex items-center gap-1.5"><span
+                                            class="w-3 h-3 rounded bg-amber-500/30 border border-amber-500/40 block"></span>
+                                        Cukup Baik (<100%)< /span>
+                                            <span class="flex items-center gap-1.5"><span
+                                                    class="w-3 h-3 rounded bg-emerald-500 block text-emerald-950 font-bold text-center"></span>
+                                                Sempurna (100% Ok)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Analytics Chart Dashboard -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <div class="p-2 bg-amber-500/10 rounded-lg text-amber-400 border border-amber-500/20">
+                            <i class="fa-solid fa-chart-simple"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-100">Analisis Progres Harian</h3>
+                            <p class="text-xs text-slate-400">Grafik pergerakan kedisiplinan belajar Anda</p>
+                        </div>
+                    </div>
+
+                    <div class="h-48 w-full relative mb-4">
+                        <canvas id="progressLineChart"></canvas>
+                    </div>
+
+                    <div class="border-t border-slate-800/80 pt-4">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Distribusi Status
+                            Kegiatan Bulan Ini</h4>
+                        <div class="h-44 w-full relative">
+                            <canvas id="statusPieChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Notes & Milestone Evaluator -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="p-2 bg-emerald-500/10 rounded-lg text-emerald-400 border border-emerald-500/20">
+                            <i class="fa-solid fa-file-pen text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-100">Catatan & Skor Evaluasi</h3>
+                            <p class="text-xs text-slate-400">Log hasil try out, lari fisik, atau kendala hari ini</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label for="evalScore"
+                                class="block text-xs font-bold text-slate-400 uppercase mb-1.5 tracking-wider">Capaian
+                                Hari Ini (Misal: Lari 2.4km / TO TIU: 130)</label>
+                            <input type="text" id="evalScore"
+                                placeholder="Contoh: Lari 12 menit dapet 2.3 KM, TO SKD dapet 410"
+                                class="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-amber-500 text-slate-100 rounded-xl p-3 text-sm focus:ring-1 focus:ring-amber-500 transition-all outline-none">
+                        </div>
+                        <div>
+                            <label for="evalNotes"
+                                class="block text-xs font-bold text-slate-400 uppercase mb-1.5 tracking-wider">Hambatan
+                                / Evaluasi Pembelajaran</label>
+                            <textarea id="evalNotes" rows="3"
+                                placeholder="Tuliskan materi yang sulit atau hambatan latihan fisik di sini..."
+                                class="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-amber-500 text-slate-100 rounded-xl p-3 text-sm focus:ring-1 focus:ring-amber-500 transition-all outline-none resize-none"></textarea>
+                        </div>
+                        <button onclick="saveNotesAndScore()"
+                            class="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-extrabold rounded-xl shadow-lg shadow-amber-500/10 hover:shadow-amber-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-circle-check"></i> Simpan Catatan Harian
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Custom Modals & Toasts for interactive feedback -->
+    <div id="toast"
+        class="fixed bottom-6 right-6 z-50 bg-slate-900 border border-slate-800 px-5 py-4 rounded-xl shadow-2xl flex items-center gap-3 transition-all duration-300 transform translate-y-24 opacity-0 max-w-sm pointer-events-none">
+        <div id="toastIcon" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-950 bg-amber-400">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <div>
+            <p id="toastMessage" class="text-sm font-bold text-slate-100">Progress harian berhasil disimpan!</p>
+        </div>
+    </div>
+
+    <!-- Firebase Cloud & Database module integration code -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Akses aman ke variabel sistem lingkungan
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db, auth;
+        let isFirebaseActive = false;
+
+        // Setup sambungan Cloud Firestore
+        async function setupCloud() {
+            if (!firebaseConfig) {
+                console.warn("Database config tidak tersedia. Menggunakan penyimpanan simulasi lokal.");
+                document.getElementById('cloudStatusText').innerText = "Offline Mode (Simulated)";
+                document.getElementById('cloudStatusText').className = "text-[10px] text-amber-500 font-bold uppercase tracking-wider";
+                document.getElementById('userIdDisplay').innerText = "LocalUser_Offline";
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Autentikasi terlebih dahulu (Sesuai RULE 3)
+                let authResult;
+                if (initialAuthToken) {
+                    authResult = await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    authResult = await signInAnonymously(auth);
+                }
+
+                const user = authResult.user;
+                if (user) {
+                    isFirebaseActive = true;
+                    document.getElementById('userIdDisplay').innerText = `ID: ${user.uid.substring(0, 10)}...`;
+
+                    // Gunakan path spesifik aman sesuai dengan RULE 1
+                    const userLogsCollection = collection(db, 'artifacts', appId, 'users', user.uid, 'logs');
+
+                    onSnapshot(userLogsCollection, (querySnapshot) => {
+                        querySnapshot.forEach((doc) => {
+                            appState.trackingData[doc.id] = doc.data();
+                        });
+                        recalculateStreak();
+                        renderApp();
+                        updateCharts();
+                    }, (err) => {
+                        console.error("Firebase Sinkronisasi Gagal:", err);
+                    });
+                }
+            } catch (err) {
+                console.error("Gagal melakukan konfigurasi Cloud Auth/Firestore:", err);
+                document.getElementById('cloudStatusText').innerText = "Sync Failed";
+                document.getElementById('cloudStatusText').className = "text-[10px] text-red-500 font-bold uppercase tracking-wider";
+            }
+        }
+
+        // Ekspos fungsi penyimpanan eksternal
+        window.saveDataToCloud = async function (dateStr, data) {
+            if (!isFirebaseActive || !auth.currentUser) {
+                localStorage.setItem(`KADET_${dateStr}`, JSON.stringify(data));
+                return;
+            }
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'users', auth.currentUser.uid, 'logs', dateStr);
+                await setDoc(docRef, data, { merge: true });
+            } catch (error) {
+                console.error("Gagal menyimpan dokumen aman di Cloud:", error);
+            }
+        };
+
+        window.addEventListener('load', () => {
+            setupCloud();
+        });
+    </script>
+
+    <script>
+        // Data Struktur Agenda Kegiatan Pokok
+        const TASK_TEMPLATES = [
+            { id: 'pagi1', time: '04.30 - 05.15', title: 'Bangun Pagi & Ibadah', desc: 'Minum air hangat untuk hidrasi awal tubuh.', category: 'Kesehatan', icon: 'fa-sun' },
+            { id: 'pagi2', time: '05.15 - 06.15', title: 'Latihan Fisik Kesamaptaan', desc: 'Senin/Rabu/Jumat: Lari 12 menit. Selasa/Kamis: Push/Sit/Pull up & Shuttle run.', category: 'Fisik', icon: 'fa-person-running' },
+            { id: 'pagi3', time: '06.15 - 07.30', title: 'Pendinginan, Mandi & Sarapan', desc: 'Cooling down, mandi segar, konsumsi protein seimbang.', category: 'Kesehatan', icon: 'fa-utensils' },
+
+            { id: 'siang1', time: '07.30 - 09.30', title: 'Sesi SKD 1: TIU (Logika & Angka)', desc: 'Belajar berhitung cepat, pola deret angka, analogi verbal, analitis.', category: 'Akademik', icon: 'fa-calculator' },
+            { id: 'siang2', time: '09.30 - 10.00', title: 'Istirahat Ringan (Teknik Pomodoro)', desc: 'Istirahatkan mata, minum air, peregangan otot ringan.', category: 'Kesehatan', icon: 'fa-hourglass-half' },
+            { id: 'siang3', time: '10.00 - 12.00', title: 'Sesi SKD 2: TWK (Nasionalisme)', desc: 'Pemahaman Pancasila, UUD 1945, Bhineka Tunggal Ika, Sejarah Nasional.', category: 'Akademik', icon: 'fa-book-open-reader' },
+            { id: 'siang4', time: '12.00 - 13.30', title: 'Isoma (Istirahat, Makan, Ibadah)', desc: 'Bisa diselingi power nap 15-20 menit untuk me-refresh fokus.', category: 'Kesehatan', icon: 'fa-couch' },
+            { id: 'siang5', time: '13.30 - 15.00', title: 'Sesi SKD 3: TKP (Analisis Kasus)', desc: 'Pahami sudut pandang ASN: Anti-radikalisme, pelayanan publik, profesionalisme.', category: 'Akademik', icon: 'fa-user-tie' },
+
+            { id: 'sore1', time: '15.00 - 16.00', title: 'Istirahat Sore & Ibadah', desc: 'Konsumsi buah potong atau jus rendah gula untuk energi.', category: 'Kesehatan', icon: 'fa-mug-hot' },
+            { id: 'sore2', time: '16.00 - 17.30', title: 'Evaluasi & Latihan Soal Mandiri', desc: 'Gunakan timer (20-30 soal). Khusus Sabtu: Lakukan TO SKD penuh 100 menit.', category: 'Evaluasi', icon: 'fa-stopwatch-20' },
+            { id: 'sore3', time: '17.30 - 19.30', title: 'Mandi Sore & Makan Malam', desc: 'Mandi sore sebelum magrib, nikmati makan malam seimbang dengan keluarga.', category: 'Kesehatan', icon: 'fa-house-user' },
+
+            { id: 'malam1', time: '19.30 - 21.00', title: 'Review Kesalahan / Isu Nasional', desc: 'Analisis soal salah dari latihan/TO tadi sore. Baca berita utama nasional.', category: 'Akademik', icon: 'fa-magnifying-glass-chart' },
+            { id: 'malam2', time: '21.00 - 22.00', title: 'Persiapan Esok & Relaksasi', desc: 'Jauhkan HP (screen-free), meditasi ringan, siapkan seragam/sepatu olahraga.', category: 'Kesehatan', icon: 'fa-moon' },
+            { id: 'malam3', time: '22.00', title: 'Tidur Lelap Maksimal', desc: 'Wajib tidur tepat waktu demi pemulihan sel otot dan penguatan daya ingat.', category: 'Kesehatan', icon: 'fa-bed' }
+        ];
+
+        // Konfigurasi Tema Kedinasan
+        const SCHOOLS = {
+            IPDN: {
+                title: "Menuju Ksatria IPDN 2026",
+                motto: '"Bhineka Nara Eka Bhakti" - Berbakti menyatukan bangsa dalam kepemimpinan pamong praja.',
+                color: "amber",
+                icon: "fa-building-columns"
+            },
+            STAN: {
+                title: "Punggawa Keuangan PKN STAN 2026",
+                motto: '"Nagarafata Dana Raksa" - Penjaga handal kedaulatan keuangan negara Indonesia.',
+                color: "indigo",
+                icon: "fa-chart-line"
+            },
+            STIS: {
+                title: "Ahli Statistik STIS 2026",
+                motto: '"Sains Data untuk Bangsa" - Mengolah data presisi demi pembangunan negeri.',
+                color: "sky",
+                icon: "fa-chart-pie"
+            },
+            POLTEKIP: {
+                title: "Kader Pemasyarakatan POLTEKIP / POLTEKIM",
+                motto: '"Dharma Karya Dhika" - Menegakkan hukum, menjaga gerbang kedaulatan imigrasi & rutan.',
+                color: "red",
+                icon: "fa-shield-halved"
+            },
+            STMKG: {
+                title: "Prakirawan Cuaca STMKG 2026",
+                motto: '"Sains Cuaca, Iklim, dan Gempa" - Menjaga keselamatan bumi pertiwi dengan presisi cuaca.',
+                color: "teal",
+                icon: "fa-cloud-sun-rain"
+            },
+            STIN: {
+                title: "Agen Intelijen STIN 2026",
+                motto: '"Velox et Exactus" - Cepat dan Tepat. Bekerja sunyi di balik layar pertahanan negara.',
+                color: "slate",
+                icon: "fa-user-secret"
+            }
+        };
+
+        // State Global Aplikasi
+        let currentFilter = 'all';
+        let activeDate = "2026-07-05";
+        let appState = {
+            targetSchool: "IPDN",
+            streak: 0,
+            trackingData: {}, // Format: { "YYYY-MM-DD": { tasks: { "taskId": "terlaksana" | "tidak" | "terlambat" }, score: "", notes: "" } }
+        };
+
+        let progressLineChartObj = null;
+        let statusPieChartObj = null;
+
+        function initMockData() {
+            // Kita generate data simulasi untuk melukis diagram yang representatif
+            for (let d = 1; d <= 31; d++) {
+                const dayStr = `2026-07-${d.toString().padStart(2, '0')}`;
+
+                // Hari ini (5 Juli) dibiarkan kosong untuk diisi user secara manual
+                if (d === 5) {
+                    appState.trackingData[dayStr] = {
+                        tasks: {},
+                        score: "",
+                        notes: ""
+                    };
+                    continue;
+                }
+
+                // Hari setelah hari ini kosong
+                if (d > 5) {
+                    appState.trackingData[dayStr] = {
+                        tasks: {},
+                        score: "",
+                        notes: ""
+                    };
+                    continue;
+                }
+
+                // Hari-hari sebelumnya memiliki variasi tingkat kedisiplinan yang realistis
+                let simulatedTasks = {};
+                let randomFactor = Math.random();
+                let score = "";
+                let notes = "";
+
+                TASK_TEMPLATES.forEach(t => {
+                    let taskVal = 'tidak';
+                    const rand = Math.random();
+                    if (rand > 0.4) {
+                        taskVal = 'terlaksana';
+                    } else if (rand > 0.15) {
+                        taskVal = 'terlambat';
+                    }
+                    simulatedTasks[t.id] = taskVal;
+                });
+
+                if (randomFactor > 0.7) {
+                    score = "Lari 2.4 KM tepat waktu. Skor TO SKD dapet 410.";
+                    notes = "Hari yang luar biasa konsisten.";
+                } else if (randomFactor > 0.3) {
+                    score = "Push-up 35 kali, sit-up 40 kali.";
+                    notes = "Agak terlambat bangun tapi sesi SKD terkejar semua.";
+                } else {
+                    score = "Hanya latihan fisik ringan di sore hari.";
+                    notes = "Badan kurang bugar, fokus memulihkan stamina.";
+                }
+
+                appState.trackingData[dayStr] = {
+                    tasks: simulatedTasks,
+                    score: score,
+                    notes: notes
+                };
+            }
+        }
+
+        // Jalankan aplikasi pertama kali
+        window.addEventListener('DOMContentLoaded', () => {
+            initMockData();
+            renderApp();
+            initCharts();
+            recalculateStreak();
+        });
+
+        function changeTargetSchool() {
+            const select = document.getElementById('targetSchool');
+            appState.targetSchool = select.value;
+            renderApp();
+            showToast(`Tema disesuaikan dengan profil impian ${select.value}!`);
+        }
+
+        function filterTasks(category) {
+            currentFilter = category;
+
+            const categories = ['all', 'Fisik', 'Akademik', 'Evaluasi', 'Kesehatan'];
+            categories.forEach(cat => {
+                const btn = document.getElementById(`filter-${cat}`);
+                if (btn) {
+                    if (cat === category) {
+                        btn.className = "px-3 py-1 rounded-full text-xs font-semibold bg-amber-500 text-slate-950 transition-all";
+                    } else {
+                        btn.className = "px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all";
+                    }
+                }
+            });
+
+            renderChecklist();
+        }
+
+        function changeDay(offset) {
+            const currentDayNum = parseInt(activeDate.split('-')[2]);
+            let targetDayNum = currentDayNum + offset;
+            if (targetDayNum < 1) targetDayNum = 1;
+            if (targetDayNum > 31) targetDayNum = 31;
+
+            activeDate = `2026-07-${targetDayNum.toString().padStart(2, '0')}`;
+            renderApp();
+        }
+
+        async function setTaskStatus(taskId, statusValue) {
+            if (!appState.trackingData[activeDate]) {
+                appState.trackingData[activeDate] = { tasks: {}, score: "", notes: "" };
+            }
+            if (!appState.trackingData[activeDate].tasks) {
+                appState.trackingData[activeDate].tasks = {};
+            }
+
+            // Jika mengklik status yang sudah aktif, batalkan pilihan (hapus status)
+            if (appState.trackingData[activeDate].tasks[taskId] === statusValue) {
+                delete appState.trackingData[activeDate].tasks[taskId];
+            } else {
+                appState.trackingData[activeDate].tasks[taskId] = statusValue;
+            }
+
+            recalculateStreak();
+            renderApp();
+            updateCharts();
+
+            if (window.saveDataToCloud) {
+                await window.saveDataToCloud(activeDate, appState.trackingData[activeDate]);
+            }
+
+            const taskObj = TASK_TEMPLATES.find(t => t.id === taskId);
+            if (appState.trackingData[activeDate].tasks[taskId]) {
+                const statusLabels = { 'terlaksana': 'Terlaksana', 'terlambat': 'Terlambat', 'tidak': 'Tidak Terlaksana' };
+                const toastColors = { 'terlaksana': 'emerald', 'terlambat': 'amber', 'tidak': 'red' };
+                showToast(`${taskObj.title}: ${statusLabels[statusValue]}!`, toastColors[statusValue]);
+            } else {
+                showToast(`Membatalkan status untuk ${taskObj.title}`);
+            }
+        }
+
+        // Menghitung hari beruntun konsistensi (Minimal 8 aktivitas terlaksana/terlambat per hari)
+        function recalculateStreak() {
+            let streak = 0;
+            const currentDayNum = parseInt(activeDate.split('-')[2]);
+
+            for (let d = currentDayNum; d >= 1; d--) {
+                const dateStr = `2026-07-${d.toString().padStart(2, '0')}`;
+                const dayData = appState.trackingData[dateStr];
+
+                if (dayData && dayData.tasks) {
+                    let productiveCount = 0;
+                    Object.values(dayData.tasks).forEach(val => {
+                        if (val === 'terlaksana' || val === 'terlambat') {
+                            productiveCount++;
+                        }
+                    });
+
+                    if (productiveCount >= 8) {
+                        streak++;
+                    } else {
+                        break;
+                    }
+                } else {
+                    break;
+                }
+            }
+            appState.streak = streak;
+            const element = document.getElementById('streakText');
+            if (element) element.innerText = `${appState.streak} Hari Beruntun`;
+        }
+
+        async function saveNotesAndScore() {
+            const scoreVal = document.getElementById('evalScore').value;
+            const notesVal = document.getElementById('evalNotes').value;
+
+            if (!appState.trackingData[activeDate]) {
+                appState.trackingData[activeDate] = { tasks: {}, score: "", notes: "" };
+            }
+
+            appState.trackingData[activeDate].score = scoreVal;
+            appState.trackingData[activeDate].notes = notesVal;
+
+            renderCalendar();
+            updateCharts();
+
+            if (window.saveDataToCloud) {
+                await window.saveDataToCloud(activeDate, appState.trackingData[activeDate]);
+            }
+
+            showToast("Catatan & Evaluasi harian berhasil disimpan!", "emerald");
+        }
+
+        function renderApp() {
+            const schoolInfo = SCHOOLS[appState.targetSchool];
+            document.getElementById('schoolTitle').innerText = schoolInfo.title;
+            document.getElementById('schoolMotto').innerText = schoolInfo.motto;
+            document.getElementById('schoolIcon').innerHTML = `<i class="fa-solid ${schoolInfo.icon}"></i>`;
+
+            const themeColor = schoolInfo.color;
+            const ring = document.getElementById('progressRing');
+
+            ring.className = `transition-all duration-500`;
+            if (themeColor === 'amber') ring.classList.add('text-amber-500');
+            else if (themeColor === 'indigo') ring.classList.add('text-indigo-500');
+            else if (themeColor === 'sky') ring.classList.add('text-sky-400');
+            else if (themeColor === 'red') ring.classList.add('text-red-500');
+            else if (themeColor === 'teal') ring.classList.add('text-teal-500');
+            else if (themeColor === 'slate') ring.classList.add('text-slate-400');
+
+            const dayNum = parseInt(activeDate.split('-')[2]);
+            document.getElementById('currentDateTitle').innerText = `Hari ke-${dayNum}: ${formatIndonesianDate(activeDate)}`;
+
+            if (appState.trackingData[activeDate]) {
+                document.getElementById('evalScore').value = appState.trackingData[activeDate].score || "";
+                document.getElementById('evalNotes').value = appState.trackingData[activeDate].notes || "";
+            } else {
+                document.getElementById('evalScore').value = "";
+                document.getElementById('evalNotes').value = "";
+            }
+
+            renderChecklist();
+            renderCalendar();
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('tasksContainer');
+            container.innerHTML = '';
+
+            const dayData = appState.trackingData[activeDate] || { tasks: {} };
+            const taskStatuses = dayData.tasks || {};
+
+            const filteredTasks = TASK_TEMPLATES.filter(t => currentFilter === 'all' || t.category === currentFilter);
+
+            if (filteredTasks.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-500">
+                        <i class="fa-solid fa-filter-circle-xmark text-3xl mb-2"></i>
+                        <p class="text-sm">Tidak ada kegiatan dalam kategori ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let tCount = 0;
+            let tbCount = 0;
+            let tgCount = 0;
+
+            // Hitung distribusi status untuk hari ini
+            Object.values(taskStatuses).forEach(val => {
+                if (val === 'terlaksana') tCount++;
+                if (val === 'terlambat') tbCount++;
+                if (val === 'tidak') tgCount++;
+            });
+
+            document.getElementById('countTerlaksana').innerText = tCount;
+            document.getElementById('countTerlambat').innerText = tbCount;
+            document.getElementById('countTidak').innerText = tgCount;
+
+            filteredTasks.forEach(task => {
+                const currentStatus = taskStatuses[task.id] || null;
+
+                let catBadge = '';
+                if (task.category === 'Fisik') catBadge = 'bg-red-500/10 text-red-400 border-red-500/20';
+                else if (task.category === 'Akademik') catBadge = 'bg-blue-500/10 text-blue-400 border-blue-500/20';
+                else if (task.category === 'Evaluasi') catBadge = 'bg-purple-500/10 text-purple-400 border-purple-500/20';
+                else if (task.category === 'Kesehatan') catBadge = 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+
+                // Tentukan border glow jika salah satu status aktif
+                let cardGlow = 'border-slate-800/80 bg-slate-950';
+                if (currentStatus === 'terlaksana') cardGlow = 'border-emerald-500/30 bg-emerald-950/5';
+                if (currentStatus === 'terlambat') cardGlow = 'border-amber-500/30 bg-amber-950/5';
+                if (currentStatus === 'tidak') cardGlow = 'border-rose-500/30 bg-rose-950/5';
+
+                const cardHtml = `
+                    <div class="p-4 rounded-xl border transition-all ${cardGlow} shadow-md">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="flex-grow">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                    <span class="text-xs font-bold text-amber-500 flex items-center gap-1.5">
+                                        <i class="fa-solid ${task.icon} text-[10px]"></i> ${task.time}
+                                    </span>
+                                    <span class="self-start sm:self-auto text-[10px] px-2 py-0.5 rounded-full border ${catBadge} font-bold tracking-wider uppercase">
+                                        ${task.category === 'Fisik' ? 'Kesamaptaan' : task.category}
+                                    </span>
+                                </div>
+                                <h4 class="text-sm font-bold text-slate-100 mt-1">${task.title}</h4>
+                                <p class="text-xs text-slate-400 mt-1 leading-relaxed">${task.desc}</p>
+                            </div>
+
+                            <!-- Tiga status pilihan absensi sesuai permintaan -->
+                            <div class="flex sm:flex-col items-center gap-1.5 self-end sm:self-center">
+                                <button onclick="setTaskStatus('${task.id}', 'terlaksana')" 
+                                    class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-all border ${currentStatus === 'terlaksana' ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-emerald-400 hover:border-emerald-900'}" 
+                                    title="Tandai Terlaksana">
+                                    <i class="fa-solid fa-check"></i> <span class="hidden xs:inline">Terlaksana</span>
+                                </button>
+                                <button onclick="setTaskStatus('${task.id}', 'terlambat')" 
+                                    class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-all border ${currentStatus === 'terlambat' ? 'bg-amber-500 border-amber-400 text-slate-950' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-amber-400 hover:border-amber-900'}" 
+                                    title="Tandai Terlambat">
+                                    <i class="fa-solid fa-clock"></i> <span class="hidden xs:inline">Terlambat</span>
+                                </button>
+                                <button onclick="setTaskStatus('${task.id}', 'tidak')" 
+                                    class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-all border ${currentStatus === 'tidak' ? 'bg-rose-500 border-rose-400 text-slate-950' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-rose-400 hover:border-rose-900'}" 
+                                    title="Tandai Gagal/Tidak Terlaksana">
+                                    <i class="fa-solid fa-xmark"></i> <span class="hidden xs:inline">Gagal</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', cardHtml);
+            });
+
+            // Perhitungan progres harian: Tugas Terlaksana (skor 1), Terlambat (skor 0.7)
+            const totalTasks = TASK_TEMPLATES.length;
+            let totalWeightedScore = 0;
+
+            Object.values(taskStatuses).forEach(status => {
+                if (status === 'terlaksana') totalWeightedScore += 1;
+                if (status === 'terlambat') totalWeightedScore += 0.7;
+            });
+
+            const progressPercent = totalTasks > 0 ? Math.round((totalWeightedScore / totalTasks) * 100) : 0;
+
+            document.getElementById('progressText').innerText = `${progressPercent}%`;
+
+            const circumference = 163.36;
+            const offset = circumference - (Math.min(progressPercent, 100) / 100) * circumference;
+            document.getElementById('progressRing').style.strokeDashoffset = offset;
+        }
+
+        function renderCalendar() {
+            const calendarDays = document.getElementById('calendarDays');
+            calendarDays.innerHTML = '';
+
+            const startDayOffset = 2; // Juli 2026 dimulai pada hari Rabu
+            for (let i = 0; i < startDayOffset; i++) {
+                calendarDays.insertAdjacentHTML('beforeend', `<div class="p-2"></div>`);
+            }
+
+            const totalTasksCount = TASK_TEMPLATES.length;
+
+            for (let d = 1; d <= 31; d++) {
+                const dayStr = `2026-07-${d.toString().padStart(2, '0')}`;
+                const isSelected = activeDate === dayStr;
+                const dayData = appState.trackingData[dayStr] || { tasks: {} };
+                const tasks = dayData.tasks || {};
+
+                let successCount = 0;
+                let failedCount = 0;
+                const totalFilled = Object.keys(tasks).length;
+
+                Object.values(tasks).forEach(val => {
+                    if (val === 'terlaksana' || val === 'terlambat') successCount++;
+                    if (val === 'tidak') failedCount++;
+                });
+
+                let bgClass = "bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-700";
+
+                if (totalFilled > 0) {
+                    if (successCount === totalTasksCount) {
+                        bgClass = "bg-emerald-500 text-slate-950 font-black shadow-lg shadow-emerald-500/10 border-emerald-400";
+                    } else if (successCount >= totalTasksCount / 2) {
+                        bgClass = "bg-amber-500/30 text-amber-300 font-bold border-amber-500/40";
+                    } else {
+                        bgClass = "bg-rose-500/20 text-rose-400 border-rose-500/30";
+                    }
+                }
+
+                const selectBorder = isSelected ? 'ring-2 ring-white ring-offset-2 ring-offset-slate-950 scale-110 z-10' : '';
+
+                const dayHtml = `
+                    <button onclick="selectDate('${dayStr}')" class="aspect-square flex items-center justify-center text-xs font-semibold rounded-lg border transition-all ${bgClass} ${selectBorder}">
+                        ${d}
+                    </button>
+                `;
+                calendarDays.insertAdjacentHTML('beforeend', dayHtml);
+            }
+        }
+
+        function initCharts() {
+            // Trend Line Chart Configuration
+            const ctxLine = document.getElementById('progressLineChart').getContext('2d');
+            const datesLabel = ['01 Jul', '02 Jul', '03 Jul', '04 Jul', '05 Jul', '06 Jul', '07 Jul'];
+            const initialPercentages = [0, 0, 0, 0, 0, 0, 0];
+
+            progressLineChartObj = new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: datesLabel,
+                    datasets: [{
+                        label: 'Skor Kedisiplinan (%)',
+                        data: initialPercentages,
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true,
+                        pointBackgroundColor: '#f59e0b',
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 100,
+                            ticks: { color: '#94a3b8', font: { size: 10 } },
+                            grid: { color: '#334155' }
+                        },
+                        x: {
+                            ticks: { color: '#94a3b8', font: { size: 10 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // Status Distribution Doughnut Chart Configuration
+            const ctxPie = document.getElementById('statusPieChart').getContext('2d');
+            statusPieChartObj = new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Terlaksana', 'Terlambat', 'Gagal'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: [
+                            'rgba(16, 185, 129, 0.8)', // Emerald
+                            'rgba(245, 158, 11, 0.8)', // Amber
+                            'rgba(244, 63, 94, 0.8)'   // Rose
+                        ],
+                        borderColor: '#0f172a',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                color: '#f1f5f9',
+                                font: { size: 10, weight: 'bold' },
+                                boxWidth: 10
+                            }
+                        }
+                    }
+                }
+            });
+
+            updateCharts();
+        }
+
+        function updateCharts() {
+            if (!progressLineChartObj || !statusPieChartObj) return;
+
+            // 1. Perbarui Tren Minggu Berjalan (1 - 7 Juli 2026)
+            const daysToCalculate = ['2026-07-01', '2026-07-02', '2026-07-03', '2026-07-04', '2026-07-05', '2026-07-06', '2026-07-07'];
+            const percentageDataset = [];
+            const totalTasks = TASK_TEMPLATES.length;
+
+            daysToCalculate.forEach(date => {
+                const dayData = appState.trackingData[date];
+                if (dayData && dayData.tasks) {
+                    let weightedScore = 0;
+                    Object.values(dayData.tasks).forEach(status => {
+                        if (status === 'terlaksana') weightedScore += 1;
+                        if (status === 'terlambat') weightedScore += 0.7;
+                    });
+                    const ratio = (weightedScore / totalTasks) * 100;
+                    percentageDataset.push(Math.round(ratio));
+                } else {
+                    percentageDataset.push(0);
+                }
+            });
+
+            progressLineChartObj.data.datasets[0].data = percentageDataset;
+            progressLineChartObj.update();
+
+            // 2. Perbarui Diagram Distribusi Status Aktivitas Selama Sebulan
+            let totalTerlaksana = 0;
+            let totalTerlambat = 0;
+            let totalGagal = 0;
+
+            for (let d = 1; d <= 31; d++) {
+                const dayStr = `2026-07-${d.toString().padStart(2, '0')}`;
+                const dayData = appState.trackingData[dayStr];
+                if (dayData && dayData.tasks) {
+                    Object.values(dayData.tasks).forEach(status => {
+                        if (status === 'terlaksana') totalTerlaksana++;
+                        if (status === 'terlambat') totalTerlambat++;
+                        if (status === 'tidak') totalGagal++;
+                    });
+                }
+            }
+
+            statusPieChartObj.data.datasets[0].data = [totalTerlaksana, totalTerlambat, totalGagal];
+            statusPieChartObj.update();
+        }
+
+        function selectDate(dateStr) {
+            activeDate = dateStr;
+            renderApp();
+            showToast(`Melihat jadwal untuk tanggal ${formatIndonesianDate(dateStr)}`);
+        }
+
+        function exportToCSV() {
+            let csvContent = "data:text/csv;charset=utf-8,";
+
+            // Kolom Headers CSV baru dengan detail status terlaksana, terlambat, dan gagal
+            csvContent += "Tanggal,Terlaksana,Terlambat,Gagal,Indeks Kelulusan (%),Skor Evaluasi,Catatan Hambatan\n";
+
+            const totalTasks = TASK_TEMPLATES.length;
+            const sortedDates = Object.keys(appState.trackingData).sort();
+
+            if (sortedDates.length === 0) {
+                showToast("Tidak ada data absensi untuk diekspor!", "red");
+                return;
+            }
+
+            sortedDates.forEach(dateStr => {
+                const dayData = appState.trackingData[dateStr];
+                const tasks = dayData.tasks || {};
+
+                let tCount = 0;
+                let tbCount = 0;
+                let tgCount = 0;
+
+                Object.values(tasks).forEach(status => {
+                    if (status === 'terlaksana') tCount++;
+                    if (status === 'terlambat') tbCount++;
+                    if (status === 'tidak') tgCount++;
+                });
+
+                const scoreWeighted = tCount + (tbCount * 0.7);
+                const percentage = Math.round((scoreWeighted / totalTasks) * 100);
+
+                // Melindungi karakter tanda kutip/koma untuk meminimalkan kerusakan pemetaan Google Sheets
+                const score = (dayData.score || "").replace(/"/g, '""');
+                const notes = (dayData.notes || "").replace(/"/g, '""');
+
+                csvContent += `"${dateStr}",${tCount},${tbCount},${tgCount},${percentage}%,"${score}","${notes}"\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `KADET_Laporan_Kegiatan_${activeDate}.csv`);
+            document.body.appendChild(link);
+
+            link.click();
+            document.body.removeChild(link);
+
+            showToast("Berkas CSV berhasil diunduh! Silakan import ke Google Sheets.", "emerald");
+        }
+
+        function formatIndonesianDate(dateStr) {
+            const parts = dateStr.split('-');
+            const day = parseInt(parts[2]);
+            const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            const month = monthNames[parseInt(parts[1]) - 1];
+
+            const dateObj = new Date(parts[0], parts[1] - 1, parts[2]);
+            const dayNames = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+            const dayName = dayNames[dateObj.getDay()];
+
+            return `${dayName}, ${day} ${month} 2026`;
+        }
+
+        function showToast(message, type = 'amber') {
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toastIcon');
+            const toastMsg = document.getElementById('toastMessage');
+
+            toastMsg.innerText = message;
+
+            if (type === 'emerald') {
+                toastIcon.className = "w-8 h-8 rounded-full flex items-center justify-center text-slate-950 bg-emerald-400";
+                toastIcon.innerHTML = `<i class="fa-solid fa-check"></i>`;
+            } else if (type === 'red') {
+                toastIcon.className = "w-8 h-8 rounded-full flex items-center justify-center text-slate-950 bg-rose-400";
+                toastIcon.innerHTML = `<i class="fa-solid fa-xmark"></i>`;
+            } else {
+                toastIcon.className = "w-8 h-8 rounded-full flex items-center justify-center text-slate-950 bg-amber-400";
+                toastIcon.innerHTML = `<i class="fa-solid fa-clock"></i>`;
+            }
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        const appsScriptURL = "https://script.google.com/macros/s/AKfycbzX3eV9WH3ptEnii5EdAZyr8ZVqcdwRYIl5fWI9L8NbvemHewbotmy7TuwOPEJ-G13M8A/exec";
+
+        fetch(appsScriptURL, {
+            method: 'POST',
+            mode: 'no-cors', // Menghindari isu CORS di browser
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                tanggal: activeDate,
+                terlaksana: tCount,
+                terlambat: tbCount,
+                gagal: tgCount,
+                persentase: percentage,
+                skor: scoreVal,
+                catatan: notesVal
+            })
+        });
+    </script>
+</body>
+
+</html>
